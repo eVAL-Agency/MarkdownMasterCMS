@@ -97,7 +97,7 @@ class CMS {
 
 		/**
 		 * Dictionary of redirects, used during routing and for link replacement
-		 * @type {str, str}
+		 * @type {{str, str}}
 		 */
 		this.redirects = {};
 
