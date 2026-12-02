@@ -10,8 +10,14 @@
  */
 
 import {describe, expect, it, jest, test} from '@jest/globals';
+import {JSDOM} from 'jsdom';
 import renderer from '../../src/app/addons/loader-remarkable';
 
+// The link addon now references window.CMS; provide a minimal browser
+// window so tests that render links can run in the Node/Jest environment.
+const dom = new JSDOM('<html></html>', { url: 'http://localhost/' });
+global.window = dom.window;
+global.document = dom.window.document;
 
 describe('markdown-paragraph', () => {
 	it('basic', () => {

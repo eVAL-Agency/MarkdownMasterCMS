@@ -133,6 +133,7 @@ class Request {
 	 * Get the controller for the current request
 	 *
 	 * @return Controller|null
+	 * @throws Exception
 	 */
 	public function getController(): ?Controller {
 		$webPath = Config::GetWebPath();

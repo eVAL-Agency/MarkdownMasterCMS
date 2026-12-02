@@ -205,6 +205,15 @@ export default (remarkable) => {
 				) {
 					href = href.replace(/\.md$/, '.html');
 				}
+
+				if (window.CMS && window.CMS.redirects) {
+					// Check if this link is in the list of redirects.
+					// If it is, auto-replace the URL during encoding
+					if (href in window.CMS.redirects) {
+						href = window.CMS.redirects[href];
+					}
+				}
+
 				state.push({
 					type: 'link_open',
 					href: href,

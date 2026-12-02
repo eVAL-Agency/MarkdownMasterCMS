@@ -22,6 +22,8 @@ import {
 import Log from './log';
 import CMSError from './cmserror';
 import {Config} from './config';
+import {pathJoin} from './utils';
+import * as jsYaml from 'js-yaml';
 
 /**
  * Represents a CMS instance
@@ -92,6 +94,12 @@ class CMS {
 		// This is useful for plugins which tap into internal functional for features such as
 		// loading pages, searching, etc.
 		view.CMS = this;
+
+		/**
+		 * Dictionary of redirects, used during routing and for link replacement
+		 * @type {str, str}
+		 */
+		this.redirects = {};
 
 		// Wait until the config is ready before doing anything else.
 		document.addEventListener('cms:config', event => {
@@ -284,7 +292,10 @@ class CMS {
 		});
 
 		// setup file collections
-		this.initFileCollections().then(() => {
+		Promise.all([
+			this.initFileCollections(),
+			this.initRedirects()
+		]).then(() => {
 			Log.Debug('CMS.init', 'File collections initialized');
 
 			// AND check for location.history changes (for SEO reasons)
@@ -321,12 +332,81 @@ class CMS {
 	}
 
 	/**
+	 * Fetch and parse redirects.yaml from the site root into this.config.redirects.
+	 *
+	 * @async
+	 * @returns {Promise}
+	 */
+	async initRedirects() {
+		try {
+			const url = pathJoin(this.config.webpath, 'redirects.yaml');
+			const response = await fetch(url);
+			if (response.ok) {
+				const text = await response.text();
+				let data = null;
+				try {
+					data = jsYaml.load(text);
+				} catch (e) {
+					Log.Debug('CMS.initRedirects', 'Could not parse redirects.yaml', e);
+					return;
+				}
+				if (data !== null && typeof data === 'object') {
+					for (const key in data) {
+						let url = key;
+						let target = data[key];
+
+						if (url.startsWith('/')) {
+							// Auto resolve paths to the actual webpath,
+							// usually no change, but allows for '/page' to be used on 'example.com/subsite/'
+							url = this.config.webpath + url.substring(1);
+						}
+						else {
+							// Path doesn't start with a '/'; that is not ideal but can be managed.
+							url = this.config.webpath + url;
+						}
+
+						const m = String(target).match(/^(.*),\s*(3\d\d)$/);
+						if (m) {
+							target = m[1];
+						}
+						if (target.startsWith('/')) {
+							// Auto resolve paths to the actual webpath,
+							// usually no change, but allows for '/page' to be used on 'example.com/subsite/'
+							target = `${window.location.origin}${this.config.webpath}${target.substring(1)}`;
+						}
+						else if (!target.includes('://')) {
+							// Path doesn't start with a '/'; that is not ideal but can be managed.
+							target = `${window.location.origin}${this.config.webpath}${target}`;
+						}
+
+						// Record the base URL and the fully resolved URL for quicker lookups
+						// Short URL useful for replacements during rendering
+						this.redirects[url] = target;
+						// Full URL useful for replacements while browsing
+						this.redirects[`${window.location.origin}${url}`] = target;
+					}
+				}
+			}
+		}
+		catch (e) {
+			Log.Debug('CMS.initRedirects', 'Could not load redirects.yaml', e);
+		}
+	}
+
+	/**
 	 * Handle processing links clicked, will re-route to the history for applicable links.
 	 *
 	 * @param {MouseEvent} e Click event from user
 	 */
 	listenerLinkClick(e) {
 		let targetHref = e.target.closest('a').href;
+
+		// Check if this link was in the list of redirects.
+		// If so, perform the replacement before any operations.
+		// This only applies to links that target the current origin.
+		if (targetHref.startsWith(window.location.origin) && targetHref in this.redirects) {
+			targetHref = this.redirects[targetHref];
+		}
 
 		// Scan if this link was a link to one of the articles,
 		// we don't want to intercept non-page links.

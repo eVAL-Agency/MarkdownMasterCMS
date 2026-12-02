@@ -32,6 +32,7 @@
 
 use MarkdownMaster\Config;
 use MarkdownMaster\Route;
+use MarkdownMaster\Redirects;
 
 // Default index page; re-routes to the defaultView internally
 // and returns that content along with the resolved canonical URL.
@@ -64,6 +65,12 @@ Route::RegisterRoute('/install', 'MarkdownMaster\\Controllers\\InstallController
 
 // Register the webcron
 Route::RegisterRoute('/cron', 'MarkdownMaster\\Controllers\\CronController');
+
+// Load defined redirects before content declarations
+$redirects = Redirects::Load();
+foreach($redirects as $source => $redirect) {
+	Route::RegisterRoute($source, 'MarkdownMaster\\Controllers\\RedirectController', $redirect);
+}
 
 // Add any routes for each content type configured
 $types = Config::GetTypes();

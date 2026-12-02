@@ -1,0 +1,38 @@
+# Redirects
+#
+# Map old page URLs to their new destinations.  Add, change, or comment out
+# entries here.  This file is read by both the server and the client, so a
+# change takes effect as soon as the next page is loaded.
+#
+# Keys are OLD urls, webpath-relative (they begin with "/").
+# Values are the NEW url — webpath-relative, or a full external http(s) URL.
+#
+# Formats
+# -------
+#
+# Exact redirect, permanent (301) — the simplest form:
+#
+#     /pages/old-about.html: /pages/about.html
+#
+# Exact redirect, temporary (302):
+#
+#     /pages/temp.html: /pages/about.html, 302
+#
+#
+# Redirect to an external site:
+#
+#     /old-contact.html: https://example.com/contact/
+#
+# Notes
+# -----
+#
+# * An exact key takes precedence over a prefix that would also match.
+# * If several prefixes match, the longest (most specific) key wins.
+# * A target containing a "#" (a URL fragment) or other YAML special
+#   characters should be wrapped in quotes:
+#
+#     /old.html: "https://example.com/p?x=1#frag"
+#
+# * The server issues an HTTP 301/302.  The client also resolves these for
+#   in-app link navigation so moving a page never leaves a broken in-app link.
+

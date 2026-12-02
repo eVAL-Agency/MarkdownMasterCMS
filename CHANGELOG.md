@@ -41,6 +41,7 @@ description: List of changes to the MarkdownMaster CMS application and archived 
 - New Event system to replace Hooks
 - Client-side dynamic titles for listing pages
 - New content fade animations to minimize content flickering
+- Add support for natively supported redirects in both the backend and frontend
 
 ### Changes
 
