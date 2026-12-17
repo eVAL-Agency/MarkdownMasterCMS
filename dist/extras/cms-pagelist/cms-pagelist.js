@@ -37,6 +37,7 @@ class CMSPagelistElement extends HTMLElement {
 			limit = this.getAttribute('limit'),
 			related = this.getAttribute('related'),
 			fulltext = this.getAttribute('fulltext') || false,
+			ensureOne = this.getAttribute('ensure-one') || false,
 			filters = {},
 			has_filters = false,
 			collection;
@@ -58,11 +59,15 @@ class CMSPagelistElement extends HTMLElement {
 
 			if (paths.length >= 2) {
 				has_filters = true;
-				// Assign the type based on the related reference page
-				type = paths[0];
-				collection = CMS.getCollection(type);
+				// Assign the lookup type based on the related reference page
+				let lookupType = paths[0];
+				if (!type) {
+					// Allow type to be inferred when "related" is a valid page.
+					type = paths[0];
+				}
+				collection = CMS.getCollection(lookupType);
 				if (collection === null) {
-					CMS.log.Error('cms-pagelist', 'Collection ' + type + ' not located in CMS');
+					CMS.log.Error('cms-pagelist', 'Collection ' + lookupType + ' not located in CMS');
 					this.parentElement.removeChild(this);
 					return;
 				}
@@ -146,6 +151,11 @@ class CMSPagelistElement extends HTMLElement {
 		// User-request sort and filter parameters
 		if (has_filters) {
 			collection.filterAttributeSearch(filters);
+
+			if (ensureOne && collection.filteredFiles.length === 0) {
+				// There were no results, open the search up
+				collection.resetFilters();
+			}
 		}
 		if (sort !== null) {
 			collection.filterSort(sort);

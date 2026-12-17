@@ -63,22 +63,23 @@ This is a shortcut to specify the `permalink` filter attribute for the collectio
 ### Attributes
 
 
-| Parameter | Required | Example                 | Description                                                    |
-|-----------|----------|-------------------------|----------------------------------------------------------------|
-| type      | yes*     | "posts", "pages", "etc" | Any valid content type defined on your site                    |
-| layout    | no       | "post-list"             | Layout to use for rendering content, useful for controlling UX |
-| sort      | no       | "datetime-r"            | Sort results by a specific key                                 |
-| limit     | no       | 5                       | Limit the number of results returned                           |
-| filter-*  | no       | "filter-tag"            | Filter results by a specific key                               |
-| related   | no       | "this"                  | Retrieve related content based on tags (also defines type)     |
-| fulltext  | no       | "1"                     | Enable full text retrieval for page content                    |
+| Parameter  | Req. | Example          | Description                                                              |
+|------------|------|------------------|--------------------------------------------------------------------------|
+| type       | yes* | "posts", "pages" | Any valid content type defined on your site                              |
+| layout     | no   | "post-list"      | Layout to use for rendering content, useful for controlling UX           |
+| sort       | no   | "datetime-r"     | Sort results by a specific key                                           |
+| limit      | no   | 5                | Limit the number of results returned                                     |
+| filter-*   | no   | "filter-tag"     | Filter results by a specific key                                         |
+| related    | no   | "this"           | Retrieve related content based on tags (also defines type)               |
+| fulltext   | no   | "1"              | Enable full text retrieval for page content                              |
+| ensure-one | no   | "1"              | Ensure at least one result is present; will omit filters to achieve this |
 
 
-#### Attribute Type
+#### Attribute `type`
 
 Type is required and specifies the type of content to retrieve.
 
-#### Attribute Sort
+#### Attribute `sort`
 Sort allows the content to be sorted, multiple sort keys can be specified by separating them with a comma.
 Common sort options are:
 
@@ -87,7 +88,7 @@ Common sort options are:
 * recent - Sort by the most recent date
 * datetime - Sort by oldest first (or datetime-r for newest first)
 
-#### Attribute Filter
+#### Attribute `filter-*`
 
 Filters can be any system or custom tag on pages, and multiple queries for the same filter
 can be separated by a comma.  For example
@@ -146,7 +147,7 @@ These do not require a value modifier, as they are the value modifier themselves
 >Loading...</cms-pagelist>
 ```
 
-#### Attribute Related (Added in v5.0.3)
+#### Attribute `related` (Added in v5.0.3)
 
 Pull content related to the requested article, (based on matching tags).
 If set to `related="this"`, the current page is used as reference, allowing templates to
@@ -159,12 +160,17 @@ Using `related` will also set `type`, so defining that is not necessary when usi
 Related search will also default `sort` to `__match-r` to return results that
 most accurately match the tags of the reference page first.
 
-#### Attribute Fulltext (Added in v5.1.0)
+#### Attribute `fulltext` (Added in v5.1.0)
 
 When enabled, the full content of pages will be retrieved and made available in the layout.
 By default, only metadata is retrieved to improve performance.
 
 This allows the use of `data.body` in layouts to render the full content of each retrieved page.
+
+#### Attribute `ensure-one`
+
+Ensure at least one result is provided, even if filters would otherwise omit the result.
+Can be useful to guarantee at least one result is provided, allowing for a less accurate result.
 
 ### Events (Added in v5.1.0)
 

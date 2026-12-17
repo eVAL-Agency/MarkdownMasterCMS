@@ -42,6 +42,7 @@ description: List of changes to the MarkdownMaster CMS application and archived 
 - Client-side dynamic titles for listing pages
 - New content fade animations to minimize content flickering
 - Add support for natively supported redirects in both the backend and frontend
+- Add support for "ensure-one" in cms-pagelist to try to ensure at least one result is provided, even if it misses the requested filters
 
 ### Changes
 
