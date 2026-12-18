@@ -47,6 +47,7 @@ description: List of changes to the MarkdownMaster CMS application and archived 
 - Add Config::GetSiteName() for retrieving the configured site name
 - Add File→getPublishedDateAsTimestamp() for retrieving the timestamp of the publish date for a given File
 - Add CMSAuthor backend to mimic frontend support
+- Allow themes to implement `autoload.php` for custom backend functionality in themes
 
 ### Changes
 

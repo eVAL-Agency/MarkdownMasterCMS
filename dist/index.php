@@ -61,11 +61,6 @@ use MarkdownMaster\Services\FaviconService;
 Model::RegisterModel('MarkdownMaster\Models\CronModel');
 
 
-// Hooks are supported as of 5.1
-HookService::Register('render_page_view', 'Modify the page view before rendering, provides the arguments File, View, and Request.');
-HookService::Register('file_parsed', 'Modify the file after it has been parsed, provides the File object.');
-
-
 // Attach system events to the various systems
 RenderPageViewEvent::Subscribe([CronService::class, 'HookPageView']);
 
@@ -88,6 +83,11 @@ foreach(array_keys(Config::GetExtras()) as $extra) {
 	if (file_exists('extras/' . $extra . '/autoload.php')) {
 		require_once('extras/' . $extra . '/autoload.php');
 	}
+}
+
+// As of 6.0, allow themes to load server-side code to provide additional functionality
+if (file_exists('themes/' . Config::GetTheme() . '/autoload.php')) {
+	require_once('themes/' . Config::GetTheme() . '/autoload.php');
 }
 
 // Load the default routes for this application
