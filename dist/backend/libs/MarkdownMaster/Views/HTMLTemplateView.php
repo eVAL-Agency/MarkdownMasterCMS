@@ -37,16 +37,76 @@ use DOMXPath;
 use DOMElement;
 
 class HTMLTemplateView extends View {
+	/**
+	 * @var string Title to render in <title>...</title> attribute; gets used directly by search crawlers
+	 */
 	public string $seoTitle = '';
+
+	/**
+	 * @var string Title to use internally within the site, usually populates the <h1>...</h1>
+	 */
 	public string $title = '';
+
+	/**
+	 * @var string Description for this page, used to generate SEO description at <meta name="description"/>
+	 */
 	public string $description = '';
+
+	/**
+	 * @var string Full rendered body to inject into the CMS output
+	 */
 	public string $body = '';
+
+	/**
+	 * @var string Fully resolved canonical URL of this page, useful for ignoring optional query strings
+	 */
 	public string $canonical = '';
+
+	/**
+	 * @var array<string, string> Key/Value pair of meta tags for the <head/>
+	 *
+	 * keys which start with 'og:' will be populated with <meta property={key} content={value}/>
+	 * other keys will be populated with <meta name={key} content={value}/>
+	 */
 	public array $meta = [];
+
+	/**
+	 * @var array<array<string, string>> List of link definitions to insert into the <head/>
+	 *
+	 * Each item results in a direct key/value mapping to the resulting <link/>, eg:
+	 *
+	 * [
+	 *   'type' => 'text/stylesheet',
+	 *   'rel' => 'stylesheet',
+	 *   'src' => 'somewhere.css'
+	 * ]
+	 */
 	public array $links = [];
+
+	/**
+	 * @var string[] List of class names to inject into the <body/> tag
+	 */
 	public array $classes = [];
+
+	/**
+	 * @var string[] List of scripts to inject in the <head/> section
+	 *
+	 * Scripts do **NOT** need to be wrapped in <script>...</script> tags as that will be generated automatically.
+	 * If a script IS wrapped however, the defined tag will be used in full, allowing for custom declarations to be used
+	 */
 	public array $headScripts = [];
+
+	/**
+	 * @var string[] List of scripts to append to the <body/>
+	 *
+	 * Scripts do **NOT** need to be wrapped in <script>...</script> tags as that will be generated automatically.
+	 * If a script IS wrapped however, the defined tag will be used in full, allowing for custom declarations to be used
+	 */
 	public array $footScripts = [];
+
+	/**
+	 * @var string[] List of custom HTML to append to the <body/>
+	 */
 	public array $footContent = [];
 
 	public function render() {
@@ -132,7 +192,7 @@ class HTMLTemplateView extends View {
 			}
 		}
 
-		// Append the id="cms" tag with the body
+		// Ensure a div#cms tag exists within the body
 		$tag = $xpath->query('//div[@id="cms"]');
 		if ($tag->length == 0) {
 			$tag = $dom->createElement('div');
@@ -159,12 +219,45 @@ class HTMLTemplateView extends View {
 
 		// Add any head/foot scripts to the DOM
 		foreach ($this->headScripts as $script) {
-			$tag = $dom->createElement('script', $script);
-			$xpath->query('/html/head')->item(0)->appendChild($tag);
+			$head = $xpath->query('/html/head')->item(0);
+			$script = trim($script);
+			// Snippet is already a complete <script> tag (with attributes).
+			if (preg_match('/^<script[\s>]/i', $script)) {
+				$fragmentDoc = new DOMDocument();
+				libxml_use_internal_errors(true);
+				$fragmentDoc->loadHTML('<html><body>' . $script . '</body></html>');
+				libxml_clear_errors();
+
+				$bodyDoc = $fragmentDoc->documentElement->firstElementChild;
+				while ($bodyDoc !== null && $bodyDoc->hasChildNodes()) {
+					$head->appendChild($dom->importNode($bodyDoc->firstChild, true));
+					$bodyDoc->removeChild($bodyDoc->firstChild);
+				}
+			} else {
+				// Plain script content — wrap it in a new element.
+				$head->appendChild($dom->createElement('script', $script));
+			}
 		}
+
 		foreach ($this->footScripts as $script) {
-			$tag = $dom->createElement('script', $script);
-			$xpath->query('/html/body')->item(0)->appendChild($tag);
+			$body = $xpath->query('/html/body')->item(0);
+			$script = trim($script);
+			// Snippet is already a complete <script> tag (with attributes).
+			if (preg_match('/^<script[\s>]/i', $script)) {
+				$fragmentDoc = new DOMDocument();
+				libxml_use_internal_errors(true);
+				$fragmentDoc->loadHTML('<html><body>' . $script . '</body></html>');
+				libxml_clear_errors();
+
+				$bodyDoc = $fragmentDoc->documentElement->firstElementChild;
+				while ($bodyDoc !== null && $bodyDoc->hasChildNodes()) {
+					$body->appendChild($dom->importNode($bodyDoc->firstChild, true));
+					$bodyDoc->removeChild($bodyDoc->firstChild);
+				}
+			} else {
+				// Plain script content — wrap it in a new element.
+				$body->appendChild($dom->createElement('script', $script));
+			}
 		}
 
 		// Add any foot content to the end of the body

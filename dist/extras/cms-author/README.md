@@ -45,3 +45,17 @@ Each author should have a `title` and `alias` property.
 ## Example Styles
 
 N/A
+
+
+## Backend Support
+
+This extra has backend support to clone frontend functionality
+
+```php
+use CMSAuthor\CMSAuthor;
+
+$author = CMSAuthor::GetAuthor('some author');
+if ($author) {
+  // Do some operation with the Author which is a File object.
+}
+```

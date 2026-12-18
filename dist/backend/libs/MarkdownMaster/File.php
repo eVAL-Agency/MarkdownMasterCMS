@@ -263,7 +263,7 @@ class File {
 			return false;
 		}
 
-		$publishTs = $this->_dateToUnixTimestamp();
+		$publishTs = $this->getPublishedDateAsTimestamp();
 		if ($publishTs === false) {
 			// Unknown or unparseable publish date: fail open so a single bad
 			// value does not hide an entire page from everywhere.
@@ -284,11 +284,12 @@ class File {
 	 *
 	 * @return int|false Unix timestamp, or false if unset / unparseable.
 	 */
-	private function _dateToUnixTimestamp(): int|false {
+	public function getPublishedDateAsTimestamp(): int|false {
 		$date = $this->getMeta('date', null);
 
 		if ($date === null || $date === false || $date === '') {
-			return false;
+			// If date is not provided as a key, just return the date this file was modified.
+			return $this->getTimestamp();
 		}
 		if (is_int($date) || is_float($date)) {
 			return (int)$date;

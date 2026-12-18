@@ -30,6 +30,9 @@ return [
 	// Set the theme to use for the frontend
 	'theme' => 'basic-blog',
 
+	// Name of your site, may be used by some themes
+	'name' => 'My Website',
+
 	// List any extras (plugins) to enable here
 	// Extras should be installed in the /extras/ directory
 	// 'my-extra',
@@ -50,7 +53,7 @@ return [
 	'serviceWorker' => false,
 
 	// Web App Manifest (PWA) settings.
-	// Each theme ships its own defaults in themes/<theme>/settings.php ("pwa" block).
+	// Each theme may ship its own defaults in themes/<theme>/settings.php ("pwa" block).
 	// Keys defined here override the theme's. Refer to the PWA docs for details:
 	// https://markdownmaster.com/docs/pwa.html
 	/*

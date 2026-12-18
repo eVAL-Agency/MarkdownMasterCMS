@@ -43,6 +43,10 @@ description: List of changes to the MarkdownMaster CMS application and archived 
 - New content fade animations to minimize content flickering
 - Add support for natively supported redirects in both the backend and frontend
 - Add support for "ensure-one" in cms-pagelist to try to ensure at least one result is provided, even if it misses the requested filters
+- Add Config::FindIcon() for finding a site icon which matches a requested size and purpose
+- Add Config::GetSiteName() for retrieving the configured site name
+- Add File→getPublishedDateAsTimestamp() for retrieving the timestamp of the publish date for a given File
+- Add CMSAuthor backend to mimic frontend support
 
 ### Changes
 
@@ -82,6 +86,7 @@ description: List of changes to the MarkdownMaster CMS application and archived 
 - File.getTags sorting and structure are now on par with FileCollection
 - Server-side search results are now sorted correctly by the match weight
 - Ensure extras use asset versioning string in lookup
+- Fully encompassed scripts can be added to headScripts and footScripts
 
 ### Security
 

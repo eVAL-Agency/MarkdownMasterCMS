@@ -603,4 +603,80 @@ class Config {
 	public static function GetIcons(): array {
 		return self::_Get('icons', []);
 	}
+
+	/**
+	 * Find an icon which best matches the target dimensions and purpose
+	 *
+	 * If matched, an array dictionary of the icon is returned which contains:
+	 *
+	 * ```json
+	 *   {
+	 *      'src': '/themes/yourtheme/icons/icon.png',
+	 *      'type': 'image/png',
+	 *      'sizes': '192x192',
+	 *      'purpose': 'any',
+	 *      'width': 192,
+	 *      'height': 192,
+	 *    }
+	 * ```
+	 *
+	 * @param int $width Target image width
+	 * @param int $height Target image height
+	 * @param string $purpose Use purpose, as defined by PWA icons
+	 *
+	 * @return array|null
+	 */
+	public static function FindIcon(int $width, int $height = 0, string $purpose = 'any'): ?array {
+		if ($height === 0) {
+			$height = $width;
+		}
+
+		$icons = self::GetIcons();
+		$closest = $height + $width;
+		$closestIdx = null;
+
+		foreach ($icons as $idx => $icon) {
+			if ($icon['purpose'] === $purpose && $icon['width'] === $width && $icon['height'] === $height) {
+				// Perfect match
+				return $icon;
+			}
+			if ($icon['purpose'] === $purpose && $icon['sizes'] === 'any') {
+				// Vector images can be used for any size
+				return $icon;
+			}
+
+			if ($icon['purpose'] === $purpose) {
+				$iconDifference = abs($icon['width'] - $width) + abs($icon['height'] - $height);
+				if ($iconDifference < $closest) {
+					$closest = $iconDifference;
+					$closestIdx = $idx;
+				}
+			}
+		}
+
+		// No direct match, so return a close match if there's one close
+		if ($closestIdx !== null) {
+			return $icons[$closestIdx];
+		}
+		return null;
+	}
+
+	/**
+	 * Get the site name for this website
+	 *
+	 * @return string
+	 */
+	public static function GetSiteName(): string {
+		$name = self::_Get('name');
+		if ($name) {
+			return $name;
+		}
+
+		$name = self::GetSetting('pwa', 'name');
+		if ($name) {
+			return $name;
+		}
+
+		return 'Website';
+	}
 }
